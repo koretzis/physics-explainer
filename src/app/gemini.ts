@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { AiResponse } from './models'; // Import το interface
 
 @Injectable({
   providedIn: 'root'
@@ -10,51 +11,50 @@ export class GeminiService {
 
   initialize(apiKey: string) {
     this.genAI = new GoogleGenerativeAI(apiKey);
-    // Χρησιμοποιούμε το 2.5-flash αφού επιβεβαίωσες ότι σου δουλεύει
     this.model = this.genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
   }
 
-  async generateExplanation(prompt: string) {
-    if (!this.model) throw new Error('System not initialized. Please enter API Key.');
+  // Επιστρέφει Promise<AiResponse> για Type Safety
+  async generateExplanation(prompt: string): Promise<AiResponse> {
+    if (!this.model) throw new Error('System not initialized.');
 
     const systemPrompt = `
-      You are a Physics Explainer. Explain the concept in two ways.
+      You are a Physics Explainer. Explain the concept in two ways AND provide a Mermaid.js diagram.
       RETURN ONLY RAW JSON. NO MARKDOWN. NO \`\`\`.
       
       Format:
       {
-        "simple": "Simple explanation here...",
-        "phd": "Advanced explanation here..."
+        "simple": "Simple explanation (emojis allowed)...",
+        "phd": "Advanced explanation (LaTeX allowed)...",
+        "mermaid": "graph TD; A[Concept] --> B[Result]; ..." 
       }
+      
+      IMPORTANT: The "mermaid" field must contain VALID Mermaid.js code syntax (graph TD, sequenceDiagram, etc). Do not use backticks inside the JSON string.
       
       Concept: "${prompt}"
     `;
 
     try {
-      console.log('Sending prompt to Gemini...');
       const result = await this.model.generateContent(systemPrompt);
-      const response = await result.response;
-      const text = response.text();
+      const text = result.response.text();
       
-      console.log('Raw AI Response:', text); // Για debug
-
-      // Καθαρισμός: Βρίσκουμε το JSON αντικείμενο μέσα στο κείμενο
-      // Αυτό αγνοεί τυχόν "```json" που μπορεί να βάλει το AI στην αρχή
+      // Regex για να βρούμε το JSON object
       const jsonMatch = text.match(/\{[\s\S]*\}/);
       
-      if (!jsonMatch) {
-        throw new Error('No JSON found in response');
-      }
+      if (!jsonMatch) throw new Error('No JSON found in response');
 
-      // Parse το καθαρό JSON string
-      return JSON.parse(jsonMatch[0]);
+      const parsed = JSON.parse(jsonMatch[0]);
+
+      // Επιστροφή με βάση το Contract μας
+      return {
+        simple: parsed.simple || 'No simple explanation provided.',
+        phd: parsed.phd || 'No PhD explanation provided.',
+        mermaid: parsed.mermaid // Μπορεί να είναι undefined
+      };
 
     } catch (error) {
       console.error('AI Service Error:', error);
-      return {
-        simple: 'Error parsing AI response.',
-        phd: 'Please check the console logs (F12).'
-      };
+      throw error; // Το πετάμε στο Component να το διαχειριστεί
     }
   }
 }
