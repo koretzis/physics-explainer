@@ -1,0 +1,4 @@
+#output h1, #output h2 { color: #2c3e50; }
+#output ul { padding-left: 20px; }
+#output code { background: #f4f4f4; padding: 2px 5px; border-radius: 4px; }
+#output pre { background: #333; color: #fff; padding: 10px; border-radius: 8px; overflow-x: auto; }
