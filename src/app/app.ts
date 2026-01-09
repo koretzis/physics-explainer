@@ -1,7 +1,8 @@
-import { Component, inject, signal, computed, effect } from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GeminiService } from './gemini';
+import { InstantdbService } from '../services/instantdb';
 import { MermaidComponent } from './mermaid/mermaid';
 import { AppState, INITIAL_STATE, HistoryItem } from './models';
 
@@ -14,11 +15,19 @@ import { AppState, INITIAL_STATE, HistoryItem } from './models';
 })
 export class App {
   private geminiService = inject(GeminiService);
+  private instantDbService = inject(InstantdbService);
 
+  // Κεντρικό State
   state = signal<AppState>(INITIAL_STATE);
 
+  // Προσωρινά inputs για τη φόρμα Login
+  inputApiKey = '';
+  inputAppId = '';
+
   // Computed Selectors
-  hasKey = computed(() => !!this.state().apiKey);
+  // Τώρα ελέγχουμε αν υπάρχουν ΚΑΙ τα δύο κλειδιά
+  hasAccess = computed(() => !!this.state().apiKey && !!this.state().instantDbId);
+  
   isLoading = computed(() => this.state().status === 'loading');
   hasData = computed(() => this.state().status === 'success' && this.state().data !== null);
   
@@ -26,32 +35,39 @@ export class App {
   phdText = computed(() => this.state().data?.phd || 'Waiting for input...');
   mermaidCode = computed(() => this.state().data?.mermaid || '');
   
-  // History Selector (Ταξινομημένο χρονολογικά, πιο πρόσφατο πρώτο)
-  history = computed(() => this.state().history.sort((a, b) => b.timestamp - a.timestamp));
+  // Το history έρχεται live από το InstantDB Service
+  history = computed(() => {
+    const dbItems = this.instantDbService.historySignal();
+    return dbItems.sort((a, b) => b.timestamp - a.timestamp);
+  });
 
-  constructor() {
-    // Effect: Load History from LocalStorage on Init
-    const saved = localStorage.getItem('vibe_history');
-    if (saved) {
-      this.state.update(s => ({ ...s, history: JSON.parse(saved) }));
+  // --- ACTIONS ---
+
+  // Καλείται όταν πατήσει "Connect to Mainframe"
+  connectSystem() {
+    if (!this.inputApiKey.trim() || !this.inputAppId.trim()) {
+      alert('Both Gemini API Key and InstantDB App ID are required.');
+      return;
     }
 
-    // Effect: Save History to LocalStorage whenever it changes
-    effect(() => {
-      localStorage.setItem('vibe_history', JSON.stringify(this.state().history));
-    });
+    // 1. Initialize Services
+    this.geminiService.initialize(this.inputApiKey);
+    this.instantDbService.initialize(this.inputAppId);
+
+    // 2. Update State (Lock in the keys)
+    this.state.update(s => ({ 
+      ...s, 
+      apiKey: this.inputApiKey,
+      instantDbId: this.inputAppId
+    }));
   }
 
-  saveKey(keyInput: string) {
-    if (!keyInput.trim()) return;
-    this.geminiService.initialize(keyInput);
-    this.state.update(s => ({ ...s, apiKey: keyInput }));
-  }
-
+  // Αλλαγή στο κείμενο αναζήτησης
   onPromptChange(newValue: string) {
     this.state.update(s => ({ ...s, userPrompt: newValue }));
   }
 
+  // Κυρίως Λογική: AI Request -> DB Save
   async startExplaining(event?: Event) {
     if (event) event.preventDefault();
     
@@ -61,34 +77,38 @@ export class App {
     this.state.update(s => ({ ...s, status: 'loading', errorMessage: null }));
 
     try {
+      // 1. Ζητάμε εξήγηση από το AI
       const result = await this.geminiService.generateExplanation(prompt);
       
-      // Δημιουργία History Item
+      // 2. Φτιάχνουμε το αντικείμενο ιστορικού
       const newItem: HistoryItem = {
-        id: Date.now().toString(),
+        id: crypto.randomUUID(),
         timestamp: Date.now(),
         prompt: prompt,
         data: result
       };
 
-      // Update State (Data + History)
+      // 3. Το στέλνουμε στο Cloud Database
+      this.instantDbService.addHistoryItem(newItem);
+
+      // 4. Ενημερώνουμε το UI
       this.state.update(s => ({
         ...s,
         status: 'success',
-        data: result,
-        history: [newItem, ...s.history] // Προσθήκη στην αρχή
+        data: result
       }));
 
     } catch (error) {
+      console.error(error);
       this.state.update(s => ({
         ...s,
         status: 'error',
-        errorMessage: 'Failed to generate explanation.'
+        errorMessage: 'Failed to generate explanation. Check your API Key.'
       }));
     }
   }
 
-  // --- FEATURE: RESTORE HISTORY ---
+  // Φόρτωση από το ιστορικό
   loadFromHistory(item: HistoryItem) {
     this.state.update(s => ({
       ...s,
@@ -96,24 +116,19 @@ export class App {
       data: item.data,
       status: 'success'
     }));
-    // Scroll to top smooth
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // --- FEATURE: TEXT TO SPEECH (Physgital) ---
+  // Voice Synthesis
   speak(text: string) {
     if ('speechSynthesis' in window) {
-      // Σταματάμε αν μιλάει ήδη
       window.speechSynthesis.cancel();
-
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'en-US'; // Μπορείς να βάλεις λογική detection
-      utterance.rate = 1;       // Ταχύτητα ομιλίας
-      utterance.pitch = 1;
-
+      utterance.lang = 'en-US'; 
+      utterance.rate = 1;
       window.speechSynthesis.speak(utterance);
     } else {
-      alert('Your browser does not support Text-to-Speech!');
+      alert('Text-to-Speech not supported locally.');
     }
   }
 }

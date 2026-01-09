@@ -13,56 +13,81 @@
     
     <div class="flex items-center gap-3 bg-gray-900 px-4 py-2 rounded-full border border-gray-800">
       <div class="text-xs font-mono tracking-widest uppercase text-gray-500">Connection</div>
-      @if (hasKey()) {
-        <div class="flex items-center gap-2 text-green-400 text-xs font-bold">SECURE <i class="fas fa-lock"></i></div>
+      @if (hasAccess()) {
+        <div class="flex items-center gap-2 text-green-400 text-xs font-bold animate-pulse">
+          SECURE LINK <i class="fas fa-lock"></i>
+        </div>
       } @else {
-        <div class="flex items-center gap-2 text-red-400 text-xs font-bold">DISCONNECTED <i class="fas fa-unlink"></i></div>
+        <div class="flex items-center gap-2 text-red-400 text-xs font-bold">
+          WAITING AUTH <i class="fas fa-unlink"></i>
+        </div>
       }
     </div>
   </header>
 
-  @if (!hasKey()) {
+  @if (!hasAccess()) {
     <div class="flex-grow flex flex-col items-center justify-center animate-fade-in">
       <div class="bg-gray-900 p-8 rounded-2xl shadow-2xl border border-gray-800 max-w-md w-full relative overflow-hidden group">
         <div class="absolute -top-10 -right-10 w-32 h-32 bg-blue-600/20 rounded-full blur-3xl group-hover:bg-blue-600/30 transition duration-1000"></div>
         
         <h2 class="text-2xl font-bold mb-2 text-center text-white relative z-10">Initialize System</h2>
-        <p class="text-sm text-gray-400 mb-8 text-center relative z-10">Enter your Gemini API Key.</p>
+        <p class="text-sm text-gray-400 mb-6 text-center relative z-10">Credentials required for Neural & Memory linkage.</p>
         
-        <div class="relative z-10">
-          <input 
-            #keyInput
-            type="password" 
-            placeholder="Paste API Key here..."
-            class="w-full bg-gray-950 border border-gray-700 rounded-lg p-4 text-white mb-4 focus:outline-none focus:border-blue-500 transition font-mono text-sm"
-          >
+        <div class="relative z-10 flex flex-col gap-4">
+          
+          <div>
+            <label class="text-xs text-gray-500 uppercase tracking-widest font-mono ml-1">Gemini API Key</label>
+            <input 
+              [(ngModel)]="inputApiKey"
+              type="password" 
+              placeholder="Paste Gemini Key..."
+              class="w-full bg-gray-950 border border-gray-700 rounded-lg p-3 text-white mt-1 focus:outline-none focus:border-blue-500 transition font-mono text-sm"
+            >
+          </div>
+
+          <div>
+            <label class="text-xs text-gray-500 uppercase tracking-widest font-mono ml-1">InstantDB App ID</label>
+            <input 
+              [(ngModel)]="inputAppId"
+              type="text" 
+              placeholder="Paste InstantDB App ID..."
+              class="w-full bg-gray-950 border border-gray-700 rounded-lg p-3 text-white mt-1 focus:outline-none focus:border-purple-500 transition font-mono text-sm"
+            >
+          </div>
+          
           <button 
             type="button" 
-            (click)="saveKey(keyInput.value)" 
-            class="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold py-4 rounded-lg transition transform active:scale-95 shadow-lg shadow-purple-900/20"
+            (click)="connectSystem()" 
+            class="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold py-4 rounded-lg transition transform active:scale-95 shadow-lg shadow-purple-900/20 mt-2"
           >
             Connect to Mainframe
           </button>
+          
+          <p class="text-[10px] text-gray-600 text-center mt-2">
+            Keys are stored in-memory during session only.
+          </p>
         </div>
       </div>
     </div>
   }
 
-  @if (hasKey()) {
+  @if (hasAccess()) {
     <div class="flex-grow flex flex-col gap-6 animate-fade-in-up pb-20">
       
       <div class="bg-gray-900 p-1 rounded-xl border border-gray-800 shadow-xl relative">
         <div class="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-xl pointer-events-none"></div>
         <div class="flex flex-col md:flex-row gap-2 p-2 bg-gray-900 rounded-lg relative z-10">
+          
           <textarea 
             [ngModel]="state().userPrompt"
             (ngModelChange)="onPromptChange($event)"
             (keydown.enter)="startExplaining($event)" 
-            placeholder="Enter a concept..."
+            placeholder="Enter a concept (e.g. 'Entropy', 'Dark Matter')..."
             rows="1"
             class="flex-grow bg-transparent border-none text-white p-4 focus:ring-0 text-lg resize-none placeholder-gray-600"
             style="min-height: 60px;"
           ></textarea>
+  
           <button 
             type="button"
             (click)="startExplaining()" 
@@ -70,7 +95,13 @@
             class="bg-white text-black hover:bg-gray-200 px-8 rounded-lg font-bold transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed min-w-[140px]"
           >
             @if (isLoading()) {
-              <span class="flex items-center gap-2">Thinking...</span>
+              <span class="flex items-center gap-2">
+                <svg class="animate-spin h-4 w-4 text-black" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Thinking
+              </span>
             } @else {
               <span>Explain</span>
             }
@@ -79,7 +110,7 @@
       </div>
 
       @if (state().status === 'error') {
-        <div class="bg-red-900/50 border border-red-500 text-red-200 p-4 rounded-lg text-center">
+        <div class="bg-red-900/50 border border-red-500 text-red-200 p-4 rounded-lg text-center animate-shake">
           {{ state().errorMessage }}
         </div>
       }
@@ -93,10 +124,8 @@
             <h2 class="text-2xl font-bold text-green-400 flex items-center gap-3">
               <span class="text-3xl">👶</span> <span>Like I'm 5</span>
             </h2>
-            <button type="button" (click)="speak(simpleText())" class="text-green-500/50 hover:text-green-400 transition" title="Read Aloud">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
-              </svg>
+            <button type="button" (click)="speak(simpleText())" class="text-green-500/50 hover:text-green-400 transition p-2 rounded-full hover:bg-green-500/10" title="Read Aloud">
+              🔊
             </button>
           </div>
           
@@ -112,10 +141,8 @@
             <h2 class="text-2xl font-bold text-purple-400 flex items-center gap-3">
               <span class="text-3xl">🎓</span> <span>PhD Level</span>
             </h2>
-            <button type="button" (click)="speak(phdText())" class="text-purple-500/50 hover:text-purple-400 transition" title="Read Aloud">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
-              </svg>
+            <button type="button" (click)="speak(phdText())" class="text-purple-500/50 hover:text-purple-400 transition p-2 rounded-full hover:bg-purple-500/10" title="Read Aloud">
+              🔊
             </button>
           </div>
 
@@ -134,20 +161,23 @@
 
       @if (history().length > 0) {
         <div class="mt-12 border-t border-gray-800 pt-8">
-          <h3 class="text-gray-500 text-sm font-mono uppercase tracking-widest mb-6 text-center">Recent Discoveries</h3>
+          <h3 class="text-gray-500 text-sm font-mono uppercase tracking-widest mb-6 text-center">Shared Knowledge Base (Live)</h3>
           
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             @for (item of history(); track item.id) {
               <div 
                 (click)="loadFromHistory(item)"
-                class="bg-gray-900 border border-gray-800 p-4 rounded-xl cursor-pointer hover:border-blue-500/50 hover:bg-gray-800 transition group"
+                class="bg-gray-900 border border-gray-800 p-4 rounded-xl cursor-pointer hover:border-blue-500/50 hover:bg-gray-800 transition group relative overflow-hidden"
               >
-                <div class="text-xs text-gray-500 mb-2 font-mono">
-                  {{ item.timestamp | date:'shortTime' }}
+                <div class="text-[10px] text-gray-500 mb-2 font-mono flex justify-between">
+                  <span>{{ item.timestamp | date:'shortTime' }}</span>
+                  <span class="text-blue-500/50 group-hover:text-blue-400">#{{ item.id.slice(0,4) }}</span>
                 </div>
-                <h4 class="text-white font-bold truncate group-hover:text-blue-400 transition">
+                
+                <h4 class="text-white font-bold truncate group-hover:text-blue-400 transition mb-1">
                   {{ item.prompt }}
                 </h4>
+                
                 <p class="text-gray-500 text-xs mt-2 line-clamp-2">
                   {{ item.data.simple }}
                 </p>
@@ -160,7 +190,7 @@
     </div>
   }
 
-  <footer class="mt-8 text-center text-gray-600 text-xs font-mono">
-    POWERED BY GEMINI 2.5 FLASH • VOICE ENABLED • ANGULAR SIGNALS
+  <footer class="mt-8 text-center text-gray-600 text-xs font-mono pb-4">
+    POWERED BY GEMINI 2.5 FLASH • INSTANTDB SYNC • ANGULAR SIGNALS
   </footer>
 </div>

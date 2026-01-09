@@ -2,39 +2,29 @@
 
 > *"Bridging the gap between intuition and mathematical rigor."*
 
-![Project Screenshot](https://via.placeholder.com/800x400?text=Physics+Explainer+Dashboard)
-*(Note: Replace this link with a real screenshot of your app)*
-
-## 📖 Project Overview
-As a physicist and engineer, I often find that true understanding comes from viewing a concept through multiple lenses: the intuitive ("Explain like I'm 5") and the rigorous ("PhD Level").
-
-**Physics Explainer** is a modern web application designed to visualize this duality. It leverages Generative AI to decompose complex scientific concepts into simplified analogies, academic definitions, and dynamic system diagrams.
-
-It serves as a playground for exploring **Multimodal Interaction** (Text, Visuals, Audio) within a strictly typed, enterprise-grade Angular architecture.
-
-## ✨ Key Features
-* **Dual-Perspective Engine:** Simultaneously generates simplified metaphors and formal scientific explanations using the Gemini 1.5 Flash model.
-* **Dynamic Visualization:** Automatically converts abstract concepts into flowchart diagrams using `Mermaid.js`.
-* **Multimodal Accessibility:** Features Text-to-Speech integration (Web Speech API) for auditory learning.
-* **Session Persistence:** Maintains a local history of "discoveries" using a chronological timeline.
+## 📖 Overview
+Physics Explainer is a modern web application designed to visualize complex concepts through multiple lenses. It serves as a proof-of-concept for "Physgital" interfaces, leveraging **Generative AI** for explanations and a **Real-Time Cloud Database** for a collaborative, live-syncing history.
 
 ## 🛠 Tech Stack
-This project is built with a focus on **Modern Angular (v18)** standards and Clean Architecture.
-
-* **Framework:** Angular 18 (Standalone Components)
-* **State Management:** Signal-based State Object Pattern (Redux-inspired)
-* **AI Integration:** Google Generative AI SDK (Gemini) with JSON-mode streaming
+* **Frontend Core:** Angular 18 (Standalone Components, Signals, Control Flow)
+* **Architecture:** Clean Architecture with strictly typed Contracts (Interfaces)
+* **AI Engine:** Google Gemini 1.5 Flash (via JSON streaming)
+* **Database:** InstantDB (Real-time synchronization across clients)
+* **Visualization:** Mermaid.js (Auto-generated system diagrams)
 * **Styling:** Tailwind CSS (Responsive Dark Mode)
-* **Visualization:** Mermaid.js
-* **Language:** TypeScript (Strict Mode)
+* **Interaction:** Web Speech API (Text-to-Speech)
 
-## 🚀 Getting Started
+---
 
-### Prerequisites
-* Node.js (v18+)
-* A Google Gemini API Key
+## 🚀 How to Run (Step-by-Step)
 
-### Installation
+### 1. Prerequisites
+Before you start, make sure you have:
+* **Node.js** (v18+) installed.
+* A **Gemini API Key** (Get it free: [Google AI Studio](https://aistudio.google.com/app/apikey))
+* An **InstantDB App ID** (Get it free: [InstantDB](https://www.instantdb.com/) -> Create App)
+
+### 2. Installation
 
 1.  **Clone the repository**
     ```bash
@@ -47,18 +37,42 @@ This project is built with a focus on **Modern Angular (v18)** standards and Cle
     npm install
     ```
 
-3.  **Run the development server**
+3.  **Start the development server**
     ```bash
     ng serve
     ```
 
 4.  **Open your browser**
-    Navigate to `http://localhost:4200`. You will be prompted to enter your Gemini API Key (stored locally in session).
+    Navigate to `http://localhost:4200`.
 
-## 📐 Architecture Decisions
-* **Signals over Observables:** utilized Angular Signals for synchronous reactivity and finer-grained DOM updates.
-* **Service-Model Separation:** All data interactions are strictly typed via TypeScript Interfaces (`models.ts`) to ensure data integrity across the app.
-* **Prompt Engineering:** Uses a specialized system prompt to enforce strict JSON output from the LLM, ensuring the UI never breaks due to unstructured data.
+---
+
+## 🔐 How to Use (The Login Flow)
+
+This app follows a **"Bring Your Own Key" (BYOK)** architecture. No keys are hardcoded.
+
+1.  **Initialize System:**
+    When the app loads, you will see a secure login screen.
+    * **Gemini API Key:** Paste your key from Google AI Studio. (Powers the "Brain").
+    * **InstantDB App ID:** Paste your App ID from InstantDB. (Powers the "Memory").
+    * Click **Connect to Mainframe**.
+
+2.  **Run an Experiment:**
+    * Type a concept (e.g., **"Dark Matter"**, **"Photosynthesis"**, **"Entropy"**).
+    * Press **Enter** or click **Explain**.
+
+3.  **Observe the Multimodal Output:**
+    * **Left Panel:** Simplified explanation ("Like I'm 5").
+    * **Right Panel:** Academic explanation ("PhD Level").
+    * **Bottom Panel:** A generated flowchart diagram.
+    * **Audio:** Click the speaker icon (🔊) to hear the explanation.
+
+4.  **Real-Time Sync:**
+    * Open the app in a second window or browser.
+    * Login with the *same* InstantDB App ID.
+    * Any query made in one window will **instantly appear** in the history timeline of the other window.
+
+---
 
 ## 👨‍💻 Author
 **Stelios Anastasakis**
