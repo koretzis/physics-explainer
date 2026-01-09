@@ -49,12 +49,11 @@
   }
 
   @if (hasKey()) {
-    <div class="flex-grow flex flex-col gap-6 animate-fade-in-up">
+    <div class="flex-grow flex flex-col gap-6 animate-fade-in-up pb-20">
       
       <div class="bg-gray-900 p-1 rounded-xl border border-gray-800 shadow-xl relative">
         <div class="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-xl pointer-events-none"></div>
         <div class="flex flex-col md:flex-row gap-2 p-2 bg-gray-900 rounded-lg relative z-10">
-          
           <textarea 
             [ngModel]="state().userPrompt"
             (ngModelChange)="onPromptChange($event)"
@@ -64,7 +63,6 @@
             class="flex-grow bg-transparent border-none text-white p-4 focus:ring-0 text-lg resize-none placeholder-gray-600"
             style="min-height: 60px;"
           ></textarea>
-  
           <button 
             type="button"
             (click)="startExplaining()" 
@@ -86,13 +84,22 @@
         </div>
       }
   
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 flex-grow min-h-[400px]">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 min-h-[400px]">
         
         <div class="bg-gray-900 rounded-2xl border border-green-500/20 p-8 shadow-lg relative overflow-hidden group hover:border-green-500/40 transition duration-500">
           <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-green-400 to-emerald-600"></div>
-          <h2 class="text-2xl font-bold text-green-400 mb-6 flex items-center gap-3">
-            <span class="text-3xl">👶</span> <span>Like I'm 5</span>
-          </h2>
+          
+          <div class="flex justify-between items-start mb-6">
+            <h2 class="text-2xl font-bold text-green-400 flex items-center gap-3">
+              <span class="text-3xl">👶</span> <span>Like I'm 5</span>
+            </h2>
+            <button type="button" (click)="speak(simpleText())" class="text-green-500/50 hover:text-green-400 transition" title="Read Aloud">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
+              </svg>
+            </button>
+          </div>
+          
           <div class="prose prose-invert prose-green max-w-none text-gray-300 leading-relaxed whitespace-pre-wrap">
             {{ simpleText() }}
           </div>
@@ -100,25 +107,60 @@
   
         <div class="bg-gray-900 rounded-2xl border border-purple-500/20 p-8 shadow-lg relative overflow-hidden group hover:border-purple-500/40 transition duration-500">
           <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-purple-400 to-indigo-600"></div>
-          <h2 class="text-2xl font-bold text-purple-400 mb-6 flex items-center gap-3">
-            <span class="text-3xl">🎓</span> <span>PhD Level</span>
-          </h2>
+          
+          <div class="flex justify-between items-start mb-6">
+            <h2 class="text-2xl font-bold text-purple-400 flex items-center gap-3">
+              <span class="text-3xl">🎓</span> <span>PhD Level</span>
+            </h2>
+            <button type="button" (click)="speak(phdText())" class="text-purple-500/50 hover:text-purple-400 transition" title="Read Aloud">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z" />
+              </svg>
+            </button>
+          </div>
+
           <div class="prose prose-invert prose-purple max-w-none text-gray-300 leading-relaxed font-serif whitespace-pre-wrap">
             {{ phdText() }}
           </div>
         </div>
         
         @if (hasData() && mermaidCode()) {
-          <div class="col-span-1 md:col-span-2">
+          <div class="col-span-1 md:col-span-2 animate-fade-in">
             <app-mermaid [code]="mermaidCode()"></app-mermaid>
           </div>
         }
 
       </div>
+
+      @if (history().length > 0) {
+        <div class="mt-12 border-t border-gray-800 pt-8">
+          <h3 class="text-gray-500 text-sm font-mono uppercase tracking-widest mb-6 text-center">Recent Discoveries</h3>
+          
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            @for (item of history(); track item.id) {
+              <div 
+                (click)="loadFromHistory(item)"
+                class="bg-gray-900 border border-gray-800 p-4 rounded-xl cursor-pointer hover:border-blue-500/50 hover:bg-gray-800 transition group"
+              >
+                <div class="text-xs text-gray-500 mb-2 font-mono">
+                  {{ item.timestamp | date:'shortTime' }}
+                </div>
+                <h4 class="text-white font-bold truncate group-hover:text-blue-400 transition">
+                  {{ item.prompt }}
+                </h4>
+                <p class="text-gray-500 text-xs mt-2 line-clamp-2">
+                  {{ item.data.simple }}
+                </p>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
     </div>
   }
 
   <footer class="mt-8 text-center text-gray-600 text-xs font-mono">
-    POWERED BY GEMINI 2.5 FLASH • ANGULAR 18 SIGNALS
+    POWERED BY GEMINI 2.5 FLASH • VOICE ENABLED • ANGULAR SIGNALS
   </footer>
 </div>

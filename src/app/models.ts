@@ -1,27 +1,35 @@
-// 1. Τι περιμένουμε από το AI (Contract)
+// src/app/models.ts
+
 export interface AiResponse {
   simple: string;
   phd: string;
-  mermaid?: string; // Προαιρετικό, γιατί μπορεί να σκάσει
+  mermaid?: string;
 }
 
-// 2. Οι πιθανές καταστάσεις της εφαρμογής (Finite State Machine logic)
+// Νέο Interface για το Ιστορικό
+export interface HistoryItem {
+  id: string;
+  timestamp: number;
+  prompt: string;
+  data: AiResponse;
+}
+
 export type AppStatus = 'idle' | 'loading' | 'success' | 'error';
 
-// 3. Το κεντρικό State της εφαρμογής
 export interface AppState {
   apiKey: string;
   userPrompt: string;
   data: AiResponse | null;
   status: AppStatus;
   errorMessage: string | null;
+  history: HistoryItem[]; // <--- Νέο πεδίο
 }
 
-// 4. Initial State (για να ξεκινάμε καθαρά)
 export const INITIAL_STATE: AppState = {
   apiKey: '',
   userPrompt: '',
   data: null,
   status: 'idle',
-  errorMessage: null
+  errorMessage: null,
+  history: [] // <--- Αρχικοποίηση
 };
