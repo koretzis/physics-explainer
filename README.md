@@ -1,59 +1,65 @@
-# PhysicsExplainer
+# Physics Explainer ⚛️
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.0.5.
+> *"Bridging the gap between intuition and mathematical rigor."*
 
-## Development server
+![Project Screenshot](https://via.placeholder.com/800x400?text=Physics+Explainer+Dashboard)
+*(Note: Replace this link with a real screenshot of your app)*
 
-To start a local development server, run:
+## 📖 Project Overview
+As a physicist and engineer, I often find that true understanding comes from viewing a concept through multiple lenses: the intuitive ("Explain like I'm 5") and the rigorous ("PhD Level").
 
-```bash
-ng serve
-```
+**Physics Explainer** is a modern web application designed to visualize this duality. It leverages Generative AI to decompose complex scientific concepts into simplified analogies, academic definitions, and dynamic system diagrams.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+It serves as a playground for exploring **Multimodal Interaction** (Text, Visuals, Audio) within a strictly typed, enterprise-grade Angular architecture.
 
-## Code scaffolding
+## ✨ Key Features
+* **Dual-Perspective Engine:** Simultaneously generates simplified metaphors and formal scientific explanations using the Gemini 1.5 Flash model.
+* **Dynamic Visualization:** Automatically converts abstract concepts into flowchart diagrams using `Mermaid.js`.
+* **Multimodal Accessibility:** Features Text-to-Speech integration (Web Speech API) for auditory learning.
+* **Session Persistence:** Maintains a local history of "discoveries" using a chronological timeline.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## 🛠 Tech Stack
+This project is built with a focus on **Modern Angular (v18)** standards and Clean Architecture.
 
-```bash
-ng generate component component-name
-```
+* **Framework:** Angular 18 (Standalone Components)
+* **State Management:** Signal-based State Object Pattern (Redux-inspired)
+* **AI Integration:** Google Generative AI SDK (Gemini) with JSON-mode streaming
+* **Styling:** Tailwind CSS (Responsive Dark Mode)
+* **Visualization:** Mermaid.js
+* **Language:** TypeScript (Strict Mode)
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## 🚀 Getting Started
 
-```bash
-ng generate --help
-```
+### Prerequisites
+* Node.js (v18+)
+* A Google Gemini API Key
 
-## Building
+### Installation
 
-To build the project run:
+1.  **Clone the repository**
+    ```bash
+    git clone [https://github.com/YOUR_USERNAME/physics-explainer.git](https://github.com/YOUR_USERNAME/physics-explainer.git)
+    cd physics-explainer
+    ```
 
-```bash
-ng build
-```
+2.  **Install dependencies**
+    ```bash
+    npm install
+    ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+3.  **Run the development server**
+    ```bash
+    ng serve
+    ```
 
-## Running unit tests
+4.  **Open your browser**
+    Navigate to `http://localhost:4200`. You will be prompted to enter your Gemini API Key (stored locally in session).
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## 📐 Architecture Decisions
+* **Signals over Observables:** utilized Angular Signals for synchronous reactivity and finer-grained DOM updates.
+* **Service-Model Separation:** All data interactions are strictly typed via TypeScript Interfaces (`models.ts`) to ensure data integrity across the app.
+* **Prompt Engineering:** Uses a specialized system prompt to enforce strict JSON output from the LLM, ensuring the UI never breaks due to unstructured data.
 
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## 👨‍💻 Author
+**Stelios Anastasakis**
+*Physicist & Software Engineer*
