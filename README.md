@@ -8,7 +8,7 @@ Physics Explainer is a modern web application designed to visualize complex conc
 ## 🛠 Tech Stack
 * **Frontend Core:** Angular 18 (Standalone Components, Signals, Control Flow)
 * **Architecture:** Clean Architecture with strictly typed Contracts (Interfaces)
-* **AI Engine:** Google Gemini 1.5 Flash (via JSON streaming)
+* **AI Engine:** Google Gemini 2.5 Flash (via JSON streaming)
 * **Database:** InstantDB (Real-time synchronization across clients)
 * **Visualization:** Mermaid.js (Auto-generated system diagrams)
 * **Styling:** Tailwind CSS (Responsive Dark Mode)
@@ -28,7 +28,7 @@ Before you start, make sure you have:
 
 1.  **Clone the repository**
     ```bash
-    git clone [https://github.com/YOUR_USERNAME/physics-explainer.git](https://github.com/YOUR_USERNAME/physics-explainer.git)
+    git clone [https://github.com/koretzis/physics-explainer.git](https://github.com/koretzis/physics-explainer.git)
     cd physics-explainer
     ```
 
